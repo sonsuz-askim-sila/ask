@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❤️</text></svg>">
+    <meta property="og:title" content="Sonsuz Aşkıma ❤️" />
+    <meta property="og:description" content="Sürprizi görmek için tıkla!" />
+
+    <title>Sonsuz Aşkıma ❤️</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fce4ec;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            color: #4a2d3d;
+            overflow-x: hidden; 
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            user-select: none;
+        }
+
+        /* --- GİRİŞ EKRANI --- */
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: opacity 0.8s ease-out;
+        }
+        .start-btn {
+            background: #e91e63; color: white; border: none; padding: 20px 40px;
+            font-size: 22px; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.6); font-weight: bold;
+            animation: pulseBtn 1.5s infinite;
+        }
+        @keyframes pulseBtn { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .hidden { opacity: 0; pointer-events: none; }
+
+        /* --- ANA İÇERİK --- */
+        .container {
+            background: transparent; width: 100%; max-width: 600px; z-index: 10;
+            position: relative; display: flex; flex-direction: column; align-items: center;
+            padding: 20px 10px; box-sizing: border-box; opacity: 0; transition: opacity 1s ease-in;
+        }
+
+        h1 {
+            color: #e91e63; font-size: 32px; margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8); font-weight: 800; letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            font-weight: 600; color: #880e4f; font-size: 16px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5); margin-bottom: 20px;
+        }
+
+        .music-btn {
+            position: fixed; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #e91e63; border-radius: 50%; width: 40px; height: 40px;
+            font-size: 20px; cursor: pointer; z-index: 1000; display: none;
+            align-items: center; justify-content: center;
+        }
+
+        /* --- SAYAÇ --- */
+        .timer-container { display: flex; justify-content: center; gap: 10px; margin: 20px 0; flex-wrap: wrap; width: 100%; }
+        .time-box {
+            background: linear-gradient(135deg, #ff80ab, #d81b60); border-radius: 15px; padding: 10px 5px;
+            min-width: 70px; flex: 1; max-width: 90px; display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 0 15px rgba(233, 30, 99, 0.5); border: 2px solid rgba(255,255,255,0.4);
+        }
+        .time-box.pulse { animation: heartbeat 1s infinite; }
+        @keyframes heartbeat { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .time-value { font-size: 30px; font-weight: 900; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        .time-label {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #880e4f;
+            margin-top: 5px; font-weight: 800; background: rgba(255,255,255,0.7); padding: 3px 8px; border-radius: 10px;
+        }
+
+        /* --- FİLM ŞERİDİ --- */
+       /* --- GÜNCELLENMİŞ ÇİFT YÖNLÜ FİLM ŞERİDİ --- */
+        .film-strip-container {
+            width: 100%; 
+            overflow: hidden; 
+            padding: 5px 0; /* Aradaki boşluğu azalttık */
+            position: relative;
+            background: rgba(255,255,255,0.15);
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            /* Margin ayarını kaldırdık ki alt alta yapışsınlar */
+        }
+
+        .film-track { 
+            display: flex; 
+            gap: 15px; 
+            width: max-content; 
+        }
+
+        /* Sola Akan (Üst Sıra) */
+        .scroll-left {
+            animation: scrollLeft 45s linear infinite; 
+        }
+
+        /* Sağa Akan (Alt Sıra) */
+        .scroll-right {
+            animation: scrollRight 45s linear infinite;
+        }
+
+        .film-photo { 
+            height: 140px; /* İki sıra olacağı için boyutu biraz küçülttük */
+            width: 110px; 
+            border-radius: 10px; 
+            object-fit: cover; 
+            border: 3px solid white; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15); 
+        }
+
+        @keyframes scrollLeft { 
+            0% { transform: translateX(0); } 
+            100% { transform: translateX(-50%); } 
+        }
+
+        @keyframes scrollRight { 
+            0% { transform: translateX(-50%); } 
+            100% { transform: translateX(0); } 
+        }
+
+        /* --- ZARF BUTONU --- */
+        .envelope-wrapper {
+            margin-top: -25px; margin-bottom: 80px; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; z-index: 20;
+        }
+        .envelope-icon {
+            font-size: 120px; filter: drop-shadow(0 10px 15px rgba(233, 30, 99, 0.4));
+            transition: transform 0.3s; line-height: 1; transform-origin: top center;
+            animation: swingEnvelope 3s ease-in-out infinite;
+        }
+        .envelope-wrapper:hover .envelope-icon { transform: scale(1.1) rotate(-5deg); animation: none; }
+        .click-hint {
+            background: #e91e63; color: white; padding: 8px 20px; border-radius: 25px;
+            font-size: 14px; font-weight: bold; margin-top: -5px;
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.3); position: relative; z-index: 2;
+        }
+        @keyframes swingEnvelope { 0% { transform: rotate(0deg); } 25% { transform: rotate(5deg); } 50% { transform: rotate(0deg); } 75% { transform: rotate(-5deg); } 100% { transform: rotate(0deg); } }
+
+        /* --- MODAL (MEKTUP) --- */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 2000; justify-content: center; align-items: center;
+            backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background: #fff0f5; width: 85%; max-width: 500px; height: auto; max-height: 80%;
+            border-radius: 25px; padding: 30px; position: relative; overflow-y: auto;
+            border: 4px solid #e91e63; text-align: left;
+            box-shadow: 0 0 50px rgba(233, 30, 99, 0.6);
+            overflow: hidden;
+        }
+        .modal-content h2 { color: #e91e63; text-align: center; margin-top: 0; font-size: 24px; border-bottom: 2px dashed #ff80ab; padding-bottom: 10px;}
+        .modal-quote { font-size: 16px; line-height: 1.5; color: #880e4f; font-weight: bold; margin-bottom: 15px; position: relative; z-index: 2; }
+        .modal-body {
+            font-size: 16px; 
+            line-height: 1.4; /* Satır arasını biraz kıstık */
+            color: #4a2d3d; 
+            position: relative; 
+            z-index: 2;
+        }
+        
+        /* Paragraflar arası boşluk ayarı */
+        .modal-body p {
+            margin-bottom: 8px; /* Eskiden 15px idi, şimdi daha yakın */
+            margin-top: 0;
+        }
+
+        /* --- ANİMASYONLAR --- */
+        .heart-icon { color: #e91e63; display: inline-block; animation: beat 1s infinite; }
+        
+        /* ARKA PLAN KALPLERİ İÇİN CSS */
+        .floating-heart { 
+            position: fixed; /* Fixed yaptık ki sayfa kaysa bile onlar arkada kalsın */
+            bottom: -100px; /* Alttan başlasın */
+            opacity: 0; 
+            pointer-events: none; 
+            z-index: 1; /* İçeriğin (z-index:10) arkasında ama görünür */
+            animation: floatUp 15s linear forwards; 
+            filter: drop-shadow(0 0 5px rgba(255,105,180,0.4)); 
+        }
+        .floating-heart svg { fill: #ff4081; fill-opacity: 0.6; stroke: #e91e63; stroke-width: 1px; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) scale(1.5) rotate(20deg); opacity: 0; }
+        }
+
+        .click-heart { position: fixed; font-size: 20px; pointer-events: none; animation: clickBurst 1s forwards; z-index: 9999; }
+        .modal-burst-heart { position: absolute; font-size: 24px; pointer-events: none; opacity: 0; z-index: 0; animation: wideBurst 2.5s ease-out forwards; }
+        @keyframes wideBurst { 0% { opacity: 0; transform: scale(0.5) translate(0, 0); } 10% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.5) translate(var(--mtx), var(--mty)); } }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+        @keyframes clickBurst { 0% { transform: scale(0); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; } }
+        @media (min-width: 768px) { .time-box { width: 100px; padding: 15px 10px; } .time-value { font-size: 40px; } }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <h1 style="font-size: 40px; margin-bottom: 30px;">Sürprize Hazır Mısın? 🎁</h1>
+        <button class="start-btn" onclick="startSurprise()">Evet ❤️</button>
+    </div>
+
+    <audio id="bgMusic" loop><source src="muzik.mp3" type="audio/mpeg"></audio>
+    <button class="music-btn" onclick="toggleMusic()">⏸️</button>
+
+    <div class="container" id="main-content">
+        <h1>Sonsuz Aşkıma <span class="heart-icon">❤️</span></h1>
+        <p class="subtitle">Seninle geçen her saniye...</p>
+
+        <div class="timer-container">
+            <div class="time-box"><span class="time-value" id="days">0</span><span class="time-label">GÜN ❤️</span></div>
+            <div class="time-box"><span class="time-value" id="hours">00</span><span class="time-label">SAAT 🌹</span></div>
+            <div class="time-box"><span class="time-value" id="minutes">00</span><span class="time-label">DK ✨</span></div>
+            <div class="time-box pulse"><span class="time-value" id="seconds">00</span><span class="time-label">SN 🔥</span></div>
+        </div>
+
+        <div class="film-strip-container" style="margin-bottom: 10px;">
+            <div class="film-track scroll-left">
+                <img src="foto1.jpg" class="film-photo" alt="Anı">
+                <img src="foto2.jpg" class="film-photo" alt="Anı">
+                <img src="foto3.jpg" class="film-photo" alt="Anı">
+                <img src="foto4.jpg" class="film-photo" alt="Anı">
+                <img src="foto5.jpg" class="film-photo" alt="Anı">
+                <img src="foto6.jpg" class="film-photo" alt="Anı">
+                <img src="foto7.jpg" class="film-photo" alt="Anı">
+                <img src="foto8.jpg" class="film-photo" alt="Anı">
+                <img src="foto9.jpg" class="film-photo" alt="Anı">
+                <img src="foto10.jpg" class="film-photo" alt="Anı">
+                <img src="foto11.jpg" class="film-photo" alt="Anı">
+                <img src="foto12.jpg" class="film-photo" alt="Anı">
+                
+                <img src="foto1.jpg" class="film-photo" alt="Anı">
+                <img src="foto2.jpg" class="film-photo" alt="Anı">
+                <img src="foto3.jpg" class="film-photo" alt="Anı">
+                <img src="foto4.jpg" class="film-photo" alt="Anı">
+                <img src="foto5.jpg" class="film-photo" alt="Anı">
+                <img src="foto6.jpg" class="film-photo" alt="Anı">
+                <img src="foto7.jpg" class="film-photo" alt="Anı">
+                <img src="foto8.jpg" class="film-photo" alt="Anı">
+                <img src="foto9.jpg" class="film-photo" alt="Anı">
+                <img src="foto10.jpg" class="film-photo" alt="Anı">
+                <img src="foto11.jpg" class="film-photo" alt="Anı">
+                <img src="foto12.jpg" class="film-photo" alt="Anı">
+            </div>
+        </div>
+
+        <div class="film-strip-container" style="margin-top: 0;">
+            <div class="film-track scroll-right">
+                <img src="foto13.jpg" class="film-photo" alt="Anı">
+                <img src="foto14.jpg" class="film-photo" alt="Anı">
+                <img src="foto15.jpg" class="film-photo" alt="Anı">
+                <img src="foto16.jpg" class="film-photo" alt="Anı">
+                <img src="foto17.jpg" class="film-photo" alt="Anı">
+                <img src="foto18.jpg" class="film-photo" alt="Anı">
+                <img src="foto19.jpg" class="film-photo" alt="Anı">
+                <img src="foto20.jpg" class="film-photo" alt="Anı">
+                <img src="foto21.jpg" class="film-photo" alt="Anı">
+                <img src="foto22.jpg" class="film-photo" alt="Anı">
+                <img src="foto23.jpg" class="film-photo" alt="Anı">
+                
+                <img src="foto13.jpg" class="film-photo" alt="Anı">
+                <img src="foto14.jpg" class="film-photo" alt="Anı">
+                <img src="foto15.jpg" class="film-photo" alt="Anı">
+                <img src="foto16.jpg" class="film-photo" alt="Anı">
+                <img src="foto17.jpg" class="film-photo" alt="Anı">
+                <img src="foto18.jpg" class="film-photo" alt="Anı">
+                <img src="foto19.jpg" class="film-photo" alt="Anı">
+                <img src="foto20.jpg" class="film-photo" alt="Anı">
+                <img src="foto21.jpg" class="film-photo" alt="Anı">
+                <img src="foto22.jpg" class="film-photo" alt="Anı">
+                <img src="foto23.jpg" class="film-photo" alt="Anı">
+            </div>
+        </div>
+
+        <div class="envelope-wrapper" onclick="openModal()">
+            <div class="envelope-icon">💌</div>
+            <div class="click-hint">Sana Özel Bir Notum Var... (Tıkla)</div>
+        </div>
+
+    </div>
+
+<div class="modal-overlay" id="letterModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">✖</button>
+            
+            <h2>Hayatımın En Güzel İyikisi,</h2>
+            
+            <p class="modal-quote">"Hayatıma girdiğin günden beri her güzel anımız, bir film şeridi gibi gözlerimin önünden akıp gitmeye devam ediyor."</p>
+            
+            <div class="modal-body">
+                <p>Bu geçen 2 yıl, hayatımın en anlamlı yıllarıydı. Yıllardır aradığım o huzuru ben sende buldum. Sen bana hayatın verdiği en güzel hediyesin.</p>
+                
+                <p>Her sabah seninle uyanma fikri, her gece seni düşünerek uyuma huzuru... Bazen kelimeler yetmiyor sevgimi anlatmaya, o yüzden ben sevgimi kelimelere değil, seninle geçecek ömrüme sığdırmak istiyorum.</p>
+                
+                <p>Buradaki saniyeler durmadan akıyor ama benim sana olan sevgim hiç bitmeyecek. Sana çok ama çok aşığım.</p>
+                
+                <p>İyi ki varsın, iyi ki benimsin. Nice yıllara ibomm...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startDate = new Date(2023, 11, 2); 
+        function startSurprise() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('main-content').style.opacity = '1';
+            document.querySelector('.music-btn').style.display = 'flex';
+            const music = document.getElementById('bgMusic');
+            music.volume = 0.5; 
+            music.play().catch(e => console.log("Müzik hatası:", e));
+        }
+
+        function updateTimer() {
+            const now = new Date(); const diff = now - startDate;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById("days").innerText = days;
+            document.getElementById("hours").innerText = hours < 10 ? '0' + hours : hours;
+            document.getElementById("minutes").innerText = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById("seconds").innerText = seconds < 10 ? '0' + seconds : seconds;
+        }
+        setInterval(updateTimer, 1000); updateTimer();
+
+        function toggleMusic() {
+            const m = document.getElementById('bgMusic'); const b = document.querySelector('.music-btn');
+            if (m.paused) { m.play(); b.innerText = "⏸️"; } else { m.pause(); b.innerText = "🎵"; }
+        }
+        
+        function openModal() { 
+            document.getElementById('letterModal').style.display = 'flex';
+            triggerModalBurst(); 
+        }
+        function closeModal() { document.getElementById('letterModal').style.display = 'none'; }
+
+        function triggerModalBurst() {
+            const modalContent = document.querySelector('.modal-content');
+            for(let i=0; i<40; i++) { 
+                const heart = document.createElement('span');
+                heart.innerHTML = ['🌸', '💖', '✨', '💕', '🎀', '🎉'][Math.floor(Math.random()*6)];
+                heart.classList.add('modal-burst-heart');
+                heart.style.left = Math.random() * 90 + 5 + '%'; 
+                heart.style.top = Math.random() * 70 + 20 + '%';
+                heart.style.setProperty('--mtx', (Math.random() * 300 - 150) + 'px'); 
+                heart.style.setProperty('--mty', (Math.random() * 250 - 200) + 'px'); 
+                heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+                modalContent.appendChild(heart);
+                setTimeout(() => heart.remove(), 2000 + Math.random() * 1000);
+            }
+        }
+
+        // --- ARKA PLAN KALPLERİ OLUŞTURUCU ---
+        function createHeart() {
+            const h = document.createElement('div'); 
+            h.classList.add('floating-heart');
+            // SVG Kalp İkonu
+            h.innerHTML = `<svg width="50" height="50" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.03L12 21.35Z"/></svg>`;
+            
+            // Rastgele Başlangıç Pozisyonu (Ekranın altından)
+            h.style.left = Math.random() * 90 + 5 + 'vw'; 
+            h.style.animationDuration = Math.random() * 10 + 10 + 's'; // Yavaşça çıksın
+            h.style.transform = `scale(${Math.random() * 1.2 + 0.8})`; // Rastgele boyut
+            
+            document.body.appendChild(h);
+            
+            setTimeout(() => { h.remove(); }, 20000); // 20 saniye sonra silinsin
+        }
+        // Kalpleri üretmeye başla
+        setInterval(createHeart, 500); 
+
+        // Tıklama Efekti
+        document.addEventListener('click', function(e) {
+            if(e.target.tagName === 'BUTTON' || e.target.closest('button') || e.target.closest('.envelope-wrapper')) return;
+            for(let i=0; i<8; i++) {
+                const h = document.createElement('div');
+                h.innerHTML = ['❤️', '💖', '🌸', '✨'][Math.floor(Math.random()*4)];
+                h.classList.add('click-heart'); h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px';
+                h.style.setProperty('--tx', (Math.random() * 100 - 50) + 'px'); h.style.setProperty('--ty', (Math.random() * 100 - 50) + 'px');
+                document.body.appendChild(h); setTimeout(() => h.remove(), 1000);
+            }
+        });
+    </script>
+</body>
+</html>
